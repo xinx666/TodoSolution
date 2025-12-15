@@ -34,5 +34,39 @@ namespace Todo.Core.Tests
             Assert.Single(found);
             Assert.Equal("Buy milk", found[0].Title);
         }
+
+        [Fact]
+        public void SaveAndLoad_PreservesData()
+        {
+           
+            string tempFile = Path.GetTempFileName();
+
+            var originalList = new TodoList();
+            var item = originalList.Add("Test persistence");
+            item.MarkDone(); 
+            var originalId = item.Id;
+
+     
+            originalList.Save(tempFile);
+
+           
+            var newList = new TodoList();
+            newList.Load(tempFile);
+
+            
+            Assert.Equal(1, newList.Count);
+
+            var loadedItem = newList.Items.First();
+
+            Assert.Equal("Test persistence", loadedItem.Title);
+            Assert.Equal(originalId, loadedItem.Id); 
+            Assert.True(loadedItem.IsDone); 
+
+      
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
     }
 }
